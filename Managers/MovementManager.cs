@@ -6,6 +6,7 @@ public class MovementManager : MonoBehaviour
 {
 
     public bool lockYToGroundPlane = true;
+
     [Min(0.01f)] public float moveSpeed = 2.5f;
     [Min(0.001f)] public float arriveDistance = 0.12f;
     private Vector3 nextTarget;
@@ -13,6 +14,25 @@ public class MovementManager : MonoBehaviour
     public bool IsMoving => moveRoutine != null;
     private Coroutine moveRoutine;
 
+    public void travelAlongPath(List<ClaimManager> path, CharacterAgent agent)
+    {
+        Debug.Log($"{agent.characterName} is traveling along a path with {path.Count} nodes.");
+        if (moveRoutine != null)
+            StopCoroutine(moveRoutine);
+        moveRoutine = StartCoroutine(TravelPathRoutine(path, agent));
+    }
+    private IEnumerator TravelPathRoutine(List<ClaimManager> path, CharacterAgent agent)
+    {
+        if (path == null || path.Count == 0 || agent == null)
+            yield break;
+
+        foreach (ClaimManager node in path)
+        {
+            agent.targetPosition = node.transform.position;
+            yield return StartCoroutine(MoveTo(agent.targetPosition, agent));
+        }
+        moveRoutine = null;
+    }
 
     public void MoveToNode(NodeManager node, CharacterAgent agent)
     {
@@ -40,6 +60,13 @@ public class MovementManager : MonoBehaviour
 
 
         agent.ClearActions();
+        Vector3 direction = targetPos - transform.position;
+        direction.y = 0f; // critical: prevents tilting up/down
+
+        if (direction.sqrMagnitude > 0.001f)
+        {
+            agent.transform.rotation = Quaternion.LookRotation(direction);
+        }
         if (lockYToGroundPlane)
             targetPos.y = transform.position.y;
 

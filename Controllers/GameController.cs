@@ -13,6 +13,7 @@ using UnityEngine;
 
         // Future-proof: map each PlayerAgent to the character they currently control.
         private readonly Dictionary<PlayerAgent, CharacterAgent> _controlledByPlayer = new();
+        public CharacterAgent ControlledCharacter;
 
         public event Action<PlayerAgent, CharacterAgent> OnControlChanged;
 
@@ -83,6 +84,7 @@ using UnityEngine;
             Debug.Log($"Now controlling character index: {nextIndex}");
             var next = controllableCharacters[nextIndex];
             TryControl(player, next);
+            ControlledCharacter = next;
             return next;
         }
     }

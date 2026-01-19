@@ -2,15 +2,10 @@ using UnityEngine;
 
 public class InventoryManager : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    public int gold = 100;
+    public bool IsEmpty()
     {
-        
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
+        // Placeholder logic for checking if inventory is empty
+        return gold <= 0;
     }
 }

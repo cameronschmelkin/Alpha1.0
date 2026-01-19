@@ -49,23 +49,23 @@ public class CharacterAgent : MonoBehaviour, IAgentMovement
         targetPosition = transform.position;
     }
 
-private void OnEnable()
-{
-    if (GameController.Instance != null)
-        GameController.Instance.RegisterControllable(this);
+    private void OnEnable()
+    {
+        if (GameController.Instance != null)
+            GameController.Instance.RegisterControllable(this);
 
-    if (_flow != null) StopCoroutine(_flow);
-    _flow = StartCoroutine(Flow());
-}
+        if (_flow != null) StopCoroutine(_flow);
+        _flow = StartCoroutine(Flow());
+    }
 
-private void OnDisable()
-{
-    if (GameController.Instance != null)
-        GameController.Instance.UnregisterControllable(this);
+    private void OnDisable()
+    {
+        if (GameController.Instance != null)
+            GameController.Instance.UnregisterControllable(this);
 
-    if (_flow != null) StopCoroutine(_flow);
-    _flow = null;
-}
+        if (_flow != null) StopCoroutine(_flow);
+        _flow = null;
+    }
 
 
     public void SetPlayerControl(PlayerAgent player)
@@ -102,6 +102,11 @@ private void OnDisable()
 
             // AI decision-making would go here ONLY when not player-controlled.
             // if (!IsPlayerControlled) { ... AI ... }
+            if (!IsPlayerControlled)
+            {
+                Debug.Log($"{characterName} is thinking...");
+                yield return brain.tryAction();
+            }
 
             yield return wait;
         }
@@ -109,6 +114,13 @@ private void OnDisable()
 
     public void OnArrived()
     {
+        Vector3 direction = currentNode.transform.position - transform.position;
+        direction.y = 0f; // critical: prevents tilting up/down
+        brain.isTrying = false;
+        if (direction.sqrMagnitude > 0.001f)
+        {
+            transform.rotation = Quaternion.LookRotation(direction);
+        }
         RefreshActionsForActiveNode();
     }
 

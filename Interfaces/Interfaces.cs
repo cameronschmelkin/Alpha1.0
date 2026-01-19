@@ -13,3 +13,8 @@ public interface IActionSource
 {
     IReadOnlyList<NodeActionDefinition> GetAdditionalActions(in ActionContext context);
 }
+public interface IStorage
+{
+    bool giveItem(ItemDefinition itemDef, int quantity);
+    bool takeItem(ItemDefinition itemDef, int quantity);
+}

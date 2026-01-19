@@ -110,7 +110,7 @@ public class ClaimManager : MonoBehaviour
                 break;
 
             case SlotType.PublicPath:
-                Gizmos.color = Color.magenta;
+                Gizmos.color = Color.white;
                 Gizmos.DrawSphere(Transform.position, 0.12f);
                 break;
 
